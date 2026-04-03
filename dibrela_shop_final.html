@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--olive:#6B7A3E;--olive-dark:#4A5229;--rose:#FAF0F0;--rose-mid:#F0E4E4;--ink:#2A2A2A;--muted:#7A7A6E;--border:rgba(107,122,62,0.18);--card:#FFFCFC;}
+body{background:var(--rose);font-family:'DM Sans',sans-serif;color:var(--ink);min-height:400px;}
+.app{max-width:430px;margin:0 auto;display:flex;flex-direction:column;min-height:400px;}
+.hdr{background:#fff;padding:14px 16px 0;border-bottom:1px solid var(--border);}
+.logo-txt{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--olive-dark);letter-spacing:4px;text-align:center;padding-bottom:4px;}
+.rate-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(107,122,62,.08);border:1px solid rgba(107,122,62,.2);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--olive-dark);margin:4px auto 10px;display:flex;width:fit-content;margin:0 auto 10px;}
+.rdot{width:5px;height:5px;border-radius:50%;background:var(--olive);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rdot.err{background:#B85C3A;}
+.tabs{display:flex;border-top:1px solid var(--border);}
+.tab{flex:1;padding:9px 2px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:center;border:none;background:none;border-bottom:2px solid transparent;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.tab.on{color:var(--olive-dark);border-bottom-color:var(--olive);}
+.panels{flex:1;padding:12px 12px 20px;overflow-y:auto;}
+.pnl{display:none;}.pnl.on{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.sect{font-family:'Cormorant Garamond',serif;font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;}
+.field label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.field input,.field select{background:var(--rose);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;width:100%;-webkit-appearance:none;}
+.field input:focus{border-color:var(--olive);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.chip{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--rose);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.chip.on{background:var(--olive);border-color:var(--olive);color:#fff;}
+.img-box{width:100%;height:100px;border:1.5px dashed rgba(107,122,62,.35);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;overflow:hidden;position:relative;background:var(--rose);}
+.img-box img{width:100%;height:100%;object-fit:cover;}
+.img-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.extra-item{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.extra-item input{flex:1;background:var(--rose);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;}
+.extra-item button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(185,92,58,.3);background:rgba(185,92,58,.07);color:#B85C3A;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.add-extra{width:100%;padding:8px;border:1.5px dashed rgba(107,122,62,.3);border-radius:8px;background:transparent;color:var(--olive-dark);font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:2px;}
+#results{display:none;}
+.dline{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(107,122,62,.1);font-size:12px;}
+.dline:last-child{border-bottom:none;}
+.ll{color:var(--muted);}
+.lv{font-weight:500;}
+.tot-row{display:flex;justify-content:space-between;padding:9px 0 0;margin-top:3px;border-top:1.5px solid rgba(107,122,62,.2);}
+.tot-row .ll{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;}
+.tot-row .lv{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--olive-dark);font-weight:600;}
+.sale-badge{background:rgba(107,122,62,.07);border:1px solid rgba(107,122,62,.2);border-radius:10px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sb-main .lbl,.sb-right .lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1px;}
+.sb-main .val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--olive-dark);}
+.sb-right{text-align:right;}
+.sb-right .val{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--olive);}
+.profit-box{background:rgba(72,100,55,.07);border:1px solid rgba(72,100,55,.25);border-radius:10px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;}
+.pb-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#3A6040;margin-bottom:1px;}
+.pb-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:#1E3D20;}
+.pb-pct{background:#3A6040;color:#C8EBCC;font-size:11px;padding:3px 11px;border-radius:20px;}
+.btn-approve{width:100%;padding:12px;background:var(--olive);border:none;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;margin-top:10px;}
+.btn-reset{width:100%;padding:9px;background:transparent;border:1px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;margin-top:6px;}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.fstat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 7px;text-align:center;}
+.fstat .fl{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px;}
+.fstat .fv{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;}
+.fstat .fv.olive{color:var(--olive-dark);}
+.fstat .fv.green{color:#1E3D20;}
+.fstat .fsub{font-size:8px;color:var(--muted);}
+.fin-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(107,122,62,.1);font-size:11px;}
+.fin-row:last-child{border-bottom:none;}
+.fin-row .fl{color:var(--muted);}
+.filter-row{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+.filt{font-size:9px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.filt.on{background:var(--olive);border-color:var(--olive);color:#fff;}
+.rec{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:8px;}
+.rec.sold{opacity:.72;}
+.rec-top{display:flex;gap:8px;margin-bottom:8px;}
+.rec-img{width:60px;height:60px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);}
+.rec-img-ph{width:60px;height:60px;border-radius:8px;background:var(--rose-mid);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;opacity:.5;border:1px solid var(--border);}
+.rec-info{flex:1;min-width:0;}
+.rec-id{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--olive-dark);}
+.rec-name{font-size:11px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-date{font-size:9px;color:var(--muted);margin-top:1px;}
+.badge-a{display:inline-block;background:rgba(107,122,62,.1);border:1px solid rgba(107,122,62,.25);color:var(--olive-dark);font-size:8px;padding:2px 8px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+.badge-s{display:inline-block;background:rgba(72,100,55,.1);border:1px solid rgba(72,100,55,.3);color:#1E3D20;font-size:8px;padding:2px 8px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+.rec-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px;}
+.rs{background:var(--rose);border-radius:6px;padding:6px 7px;}
+.rs .sl{font-size:8px;color:var(--muted);text-transform:uppercase;margin-bottom:1px;}
+.rs .sv{font-size:11px;font-weight:500;}
+.rs .sv.olive{color:var(--olive-dark);}
+.rs .sv.green{color:#1E3D20;}
+.rec-acts{display:flex;gap:6px;}
+.btn-sell{flex:1;padding:7px;background:transparent;border:1px solid rgba(72,100,55,.3);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#1E3D20;cursor:pointer;}
+.btn-del{padding:7px 10px;background:transparent;border:1px solid var(--border);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:9px;color:var(--muted);cursor:pointer;}
+.rec-note{font-size:9px;color:var(--muted);font-style:italic;margin-top:5px;}
+.empty{text-align:center;padding:30px 15px;color:var(--muted);}
+.empty .ico{font-size:28px;opacity:.3;margin-bottom:8px;}
+.empty p{font-size:11px;}
+.month-group{margin-bottom:4px;}
+.month-header{display:flex;justify-content:space-between;align-items:center;padding:7px 3px;margin-bottom:5px;border-bottom:1.5px solid rgba(107,122,62,.15);}
+.month-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--olive-dark);}
+.month-badge{font-size:9px;color:var(--muted);background:var(--rose-mid);padding:2px 8px;border-radius:20px;}
+.exp-btn{width:100%;padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:7px;}
+.exp-btn.primary{background:var(--olive);border:none;color:#fff;}
+.exp-btn.secondary{background:transparent;border:1.5px solid var(--olive);color:var(--olive-dark);}
+.exp-btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.month-select{background:var(--rose);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;width:100%;-webkit-appearance:none;margin-bottom:10px;}
+.exp-preview{background:var(--rose);border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:8px;font-size:11px;color:var(--muted);line-height:1.7;}
+.exp-preview strong{color:var(--ink);font-weight:500;}
+.info-box{background:rgba(107,122,62,.06);border:1px solid rgba(107,122,62,.15);border-radius:9px;padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div style="text-align:center;padding-bottom:6px;">
+      <div class="logo-txt">dibrela</div>
+      <div class="rate-pill"><span class="rdot" id="rdot"></span><span id="rLabel">Consultando tasa...</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="sw('calc')">Calcular</button>
+      <button class="tab" onclick="sw('finance')">Finanzas</button>
+      <button class="tab" onclick="sw('records')">Registros</button>
+      <button class="tab" onclick="sw('export')">Exportar</button>
+    </div>
+  </div>
+
+  <div class="panels">
+
+    <div class="pnl on" id="pnl-calc">
+      <div class="card">
+        <div class="sect">Foto del bolso</div>
+        <div class="img-box" onclick="document.getElementById('imgFile').click()">
+          <div id="imgPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="font-size:22px;opacity:.35;">🛍</div>
+            <div style="font-size:10px;color:var(--muted);">Toca para agregar foto</div>
+          </div>
+          <img id="imgPreview" style="display:none;width:100%;height:100%;object-fit:cover;">
+          <input type="file" id="imgFile" accept="image/*" onchange="handleImg(this)">
+        </div>
+      </div>
+      <div class="card">
+        <div class="sect">Datos del bolso</div>
+        <div class="field"><label>Nombre / descripción</label><input type="text" id="bname" placeholder="Ej. Cartera negra Michael Kors"></div>
+        <div class="chips">
+          <div class="chip" onclick="setP(50,this)">$50</div>
+          <div class="chip" onclick="setP(80,this)">$80</div>
+          <div class="chip" onclick="setP(100,this)">$100</div>
+          <div class="chip" onclick="setP(150,this)">$150</div>
+          <div class="chip" onclick="setP(200,this)">$200</div>
+          <div class="chip" onclick="setP(300,this)">$300</div>
+          <div class="chip" onclick="setP(500,this)">$500</div>
+        </div>
+        <div class="field"><label>Costo del bolso (USD $)</label><input type="text" inputmode="numeric" id="price" placeholder="0.00" oninput="fmtInput(this);calc()"></div>
+        <div class="grid2">
+          <div class="field"><label>Tasa de cambio (RD$)</label><input type="text" inputmode="decimal" id="rate" placeholder="—" oninput="calc()"></div>
+          <div class="field"><label>Impuesto compra (%)</label><input type="text" inputmode="decimal" id="tax" value="8.90" oninput="calc()"></div>
+        </div>
+        <div class="field"><label>Ganancia deseada (%)</label><input type="text" inputmode="decimal" id="margin" value="70" oninput="calc()"></div>
+      </div>
+      <div class="card">
+        <div class="sect">Costos adicionales</div>
+        <div id="extras-list"></div>
+        <button class="add-extra" onclick="addExtra()">＋ Agregar costo (empaque, delivery…)</button>
+      </div>
+      <div id="results">
+        <div class="card">
+          <div class="sect">Desglose</div>
+          <div class="dline"><span class="ll">Precio del bolso</span><span class="lv" id="r-price">—</span></div>
+          <div class="dline"><span class="ll">Impuesto de compra</span><span class="lv" id="r-tax">—</span></div>
+          <div id="r-extras-rows"></div>
+          <div class="dline"><span class="ll">Total invertido (USD)</span><span class="lv" id="r-sub">—</span></div>
+          <div class="tot-row"><span class="ll">Total en pesos (RD$)</span><span class="lv" id="r-tdop">—</span></div>
+        </div>
+        <div class="card">
+          <div class="sale-badge">
+            <div class="sb-main"><div class="lbl">Precio de venta (RD$)</div><div class="val" id="r-sale-dop">—</div></div>
+            <div class="sb-right"><div class="lbl">Equiv. USD</div><div class="val" id="r-sale-usd">—</div></div>
+          </div>
+          <div class="profit-box">
+            <div><div class="pb-lbl">Ganancia neta</div><div class="pb-val" id="r-profit-dop">—</div></div>
+            <div class="pb-pct" id="r-pct">70%</div>
+          </div>
+          <div style="margin-top:8px;"><div class="dline"><span class="ll">Ganancia en USD</span><span class="lv" id="r-profit-usd">—</span></div></div>
+          <button class="btn-approve" onclick="approve()">✓ Aprobar y guardar</button>
+          <button class="btn-reset" onclick="resetCalc()">↺ Limpiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pnl" id="pnl-finance">
+      <div class="card">
+        <div class="sect">Resumen general</div>
+        <div class="fin-grid">
+          <div class="fstat"><div class="fl">Total</div><div class="fv" id="f-total">0</div></div>
+          <div class="fstat"><div class="fl">Disponibles</div><div class="fv olive" id="f-avail">0</div></div>
+          <div class="fstat"><div class="fl">Vendidos</div><div class="fv green" id="f-sold">0</div></div>
+        </div>
+        <div class="fin-grid">
+          <div class="fstat"><div class="fl">Invertido</div><div class="fv olive" id="f-inv-usd" style="font-size:13px;">$0</div><div class="fsub" id="f-inv-dop">RD$ 0</div></div>
+          <div class="fstat"><div class="fl">Gna. potencial</div><div class="fv olive" id="f-pot-dop" style="font-size:12px;">RD$ 0</div><div class="fsub" id="f-pot-usd">$0</div></div>
+          <div class="fstat"><div class="fl">Gna. realizada</div><div class="fv green" id="f-real-dop" style="font-size:12px;">RD$ 0</div><div class="fsub" id="f-real-usd">$0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sect">Desglose</div>
+        <div class="fin-row"><span class="fl">Invertido disponibles</span><span style="font-weight:500;" id="f-d-inv">$0</span></div>
+        <div class="fin-row"><span class="fl">Valor venta disponibles</span><span style="font-weight:500;" id="f-d-sale">RD$ 0</span></div>
+        <div class="fin-row"><span class="fl">Invertido vendidos</span><span style="font-weight:500;" id="f-s-inv">$0</span></div>
+        <div class="fin-row"><span class="fl">Ingresos vendidos</span><span style="font-weight:500;" id="f-s-sale">RD$ 0</span></div>
+        <div class="fin-row" style="border-top:1.5px solid rgba(107,122,62,.2);margin-top:3px;padding-top:8px;border-bottom:none;">
+          <span class="fl" style="font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;">Retorno total (RD$)</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--olive-dark);font-weight:600;" id="f-total-ret">RD$ 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pnl" id="pnl-records">
+      <div class="filter-row">
+        <button class="filt on" onclick="setFilter('all',this)">Todos</button>
+        <button class="filt" onclick="setFilter('avail',this)">Disponibles</button>
+        <button class="filt" onclick="setFilter('sold',this)">Vendidos</button>
+        <button class="filt" onclick="setFilter('month',this)">Por mes</button>
+      </div>
+      <div id="rec-list"></div>
+    </div>
+
+    <div class="pnl" id="pnl-export">
+      <div class="card">
+        <div class="sect">Exportar todo</div>
+        <div class="info-box">Descarga todos tus bolsos en Excel o como reporte visual.</div>
+        <button class="exp-btn primary" onclick="exportCSV('all')">⬇ Descargar Excel (todos)</button>
+        <button class="exp-btn secondary" onclick="exportHTML('all')">⬇ Descargar reporte (todos)</button>
+      </div>
+      <div class="card">
+        <div class="sect">Exportar por mes</div>
+        <select class="month-select" id="monthSelect" onchange="updateExpPreview()"><option value="">— Selecciona un mes —</option></select>
+        <div id="exp-preview" class="exp-preview" style="display:none;"></div>
+        <button class="exp-btn primary" id="btnCsvM" onclick="exportCSV('month')" style="display:none;">⬇ Descargar Excel (mes)</button>
+        <button class="exp-btn secondary" id="btnHtmlM" onclick="exportHTML('month')" style="display:none;">⬇ Descargar reporte (mes)</button>
+      </div>
+      <div class="card">
+        <div class="sect">Respaldo</div>
+        <div class="info-box">Guarda tus datos para no perderlos si cambias de celular.</div>
+        <button class="exp-btn ghost" onclick="backupJSON()">💾 Guardar respaldo (.json)</button>
+        <button class="exp-btn ghost" onclick="document.getElementById('restoreFile').click()">↩ Restaurar respaldo</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(this)">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var records=[];
+var liveRate=null;
+var currentFilter='all';
+var extraCount=0;
+var currentImg=null;
+try{var _s=localStorage.getItem('dibrela_v4');if(_s)records=JSON.parse(_s);}catch(e){}
+function save(){try{localStorage.setItem('dibrela_v4',JSON.stringify(records));}catch(e){}}
+function fmt(n,d){if(isNaN(n))return'—';return n.toLocaleString('es-DO',{minimumFractionDigits:d??2,maximumFractionDigits:d??2});}
+function fmtK(n){if(n>=1000000)return'RD$ '+(n/1000000).toFixed(1)+'M';if(n>=1000)return'RD$ '+(n/1000).toFixed(1)+'K';return'RD$ '+fmt(n,0);}
+function fmtInput(el){var raw=el.value.replace(/[^0-9]/g,'');if(!raw){el.value='';return;}el.value=parseInt(raw,10).toLocaleString('es-DO');}
+function getRaw(el){return parseFloat(el.value.replace(/[^0-9.]/g,''))||0;}
+function getMonthKey(d){var months={ene:'01',feb:'02',mar:'03',abr:'04',may:'05',jun:'06',jul:'07',ago:'08',sep:'09',oct:'10',nov:'11',dic:'12'};var p=d.toLowerCase().replace('.','').split(' ');if(p.length<3)return d;return p[2]+'-'+(months[p[1]]||'01');}
+function getMonthLabel(k){var n={'01':'Enero','02':'Febrero','03':'Marzo','04':'Abril','05':'Mayo','06':'Junio','07':'Julio','08':'Agosto','09':'Septiembre','10':'Octubre','11':'Noviembre','12':'Diciembre'};var p=k.split('-');return(n[p[1]]||p[1])+' '+p[0];}
+async function fetchRate(){try{var res=await fetch('https://api.frankfurter.app/latest?from=USD&to=DOP');if(!res.ok)throw 0;var data=await res.json();var r=data.rates&&data.rates.DOP;if(!r)throw 0;liveRate=r;document.getElementById('rate').value=r.toFixed(2);document.getElementById('rLabel').textContent='1 USD = RD$ '+r.toFixed(2)+' · en vivo';calc();}catch(e){liveRate=59.50;document.getElementById('rate').value='59.50';document.getElementById('rLabel').textContent='1 USD = RD$ 59.50 · actualiza manualmente';document.getElementById('rdot').classList.add('err');calc();}}
+function sw(t){var tabs=['calc','finance','records','export'];document.querySelectorAll('.tab').forEach(function(b,i){b.classList.toggle('on',tabs[i]===t);});tabs.forEach(function(id){document.getElementById('pnl-'+id).classList.toggle('on',id===t);});if(t==='finance')renderFinance();if(t==='records')renderRecords();if(t==='export')renderExportMonths();}
+function handleImg(input){var file=input.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(e){currentImg=e.target.result;document.getElementById('imgPreview').src=currentImg;document.getElementById('imgPreview').style.display='block';document.getElementById('imgPlaceholder').style.display='none';};reader.readAsDataURL(file);}
+function setP(p,el){document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});el.classList.add('on');document.getElementById('price').value=p.toLocaleString('es-DO');calc();}
+function addExtra(){extraCount++;var id='ex-'+extraCount;var div=document.createElement('div');div.className='extra-item';div.id=id;div.innerHTML='<input type="text" inputmode="numeric" placeholder="Ej. Empaque 500" oninput="calc()"><button onclick="rmExtra(\''+id+'\')">×</button>';document.getElementById('extras-list').appendChild(div);}
+function rmExtra(id){var el=document.getElementById(id);if(el)el.remove();calc();}
+function getExtras(){var list=[];document.querySelectorAll('#extras-list .extra-item').forEach(function(item){var inp=item.querySelector('input');if(!inp)return;var txt=inp.value.trim();if(!txt)return;var match=txt.match(/[\d,.]+/g);if(!match)return;var val=parseFloat(match[match.length-1].replace(/,/g,''));if(isNaN(val)||val<=0)return;var name=txt.replace(/[\d,.]+/,'').trim()||'Adicional';list.push({name,val});});return list;}
+var lastCalc=null;
+function calc(){var price=getRaw(document.getElementById('price'));var rate=parseFloat(document.getElementById('rate').value)||liveRate||59.50;var taxPct=parseFloat(document.getElementById('tax').value)||8.9;var margin=parseFloat(document.getElementById('margin').value)||70;if(!price||price<=0){document.getElementById('results').style.display='none';lastCalc=null;return;}var tax=price*(taxPct/100);var extras=getExtras();var extrasTotal=extras.reduce(function(a,e){return a+e.val;},0);var tusd=price+tax+extrasTotal;var tdop=tusd*rate;var saledop=tdop*(1+margin/100);var saleusd=saledop/rate;var profitdop=saledop-tdop;var profitusd=saleusd-tusd;lastCalc={price,rate,taxPct,margin,tax,extras,extrasTotal,tusd,tdop,saledop,saleusd,profitdop,profitusd};document.getElementById('r-price').textContent='$'+fmt(price);document.getElementById('r-tax').textContent='$'+fmt(tax)+' ('+taxPct.toFixed(1)+'%)';var extHtml='';extras.forEach(function(e){extHtml+='<div class="dline"><span class="ll">'+e.name+'</span><span class="lv">$'+fmt(e.val)+'</span></div>';});document.getElementById('r-extras-rows').innerHTML=extHtml;document.getElementById('r-sub').textContent='$'+fmt(tusd);document.getElementById('r-tdop').textContent='RD$ '+fmt(tdop,0);document.getElementById('r-sale-dop').textContent='RD$ '+fmt(saledop,0);document.getElementById('r-sale-usd').textContent='$'+fmt(saleusd);document.getElementById('r-profit-dop').textContent='RD$ '+fmt(profitdop,0);document.getElementById('r-profit-usd').textContent='$'+fmt(profitusd);document.getElementById('r-pct').textContent=Math.round(margin)+'%';document.getElementById('results').style.display='block';}
+function approve(){if(!lastCalc)return;var name=document.getElementById('bname').value.trim()||'Bolso sin nombre';var now=new Date();var dateStr=now.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'});var id='DB-'+String(records.length+1).padStart(3,'0');records.unshift({id,name,date:dateStr,sold:false,img:currentImg||null,...lastCalc});save();resetCalc();sw('records');}
+function resetCalc(){document.getElementById('price').value='';document.getElementById('bname').value='';document.getElementById('extras-list').innerHTML='';document.getElementById('imgPreview').style.display='none';document.getElementById('imgPlaceholder').style.display='flex';document.getElementById('imgFile').value='';currentImg=null;document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});document.getElementById('results').style.display='none';lastCalc=null;}
+function renderFinance(){var sold=records.filter(function(r){return r.sold;});var avail=records.filter(function(r){return !r.sold;});document.getElementById('f-total').textContent=records.length;document.getElementById('f-avail').textContent=avail.length;document.getElementById('f-sold').textContent=sold.length;document.getElementById('f-inv-usd').textContent='$'+fmt(records.reduce(function(a,r){return a+r.tusd;},0));document.getElementById('f-inv-dop').textContent='RD$ '+fmt(records.reduce(function(a,r){return a+r.tdop;},0),0);document.getElementById('f-pot-dop').textContent=fmtK(avail.reduce(function(a,r){return a+r.profitdop;},0));document.getElementById('f-pot-usd').textContent='$'+fmt(avail.reduce(function(a,r){return a+r.profitusd;},0));document.getElementById('f-real-dop').textContent=fmtK(sold.reduce(function(a,r){return a+r.profitdop;},0));document.getElementById('f-real-usd').textContent='$'+fmt(sold.reduce(function(a,r){return a+r.profitusd;},0));document.getElementById('f-d-inv').textContent='$'+fmt(avail.reduce(function(a,r){return a+r.tusd;},0));document.getElementById('f-d-sale').textContent='RD$ '+fmt(avail.reduce(function(a,r){return a+r.saledop;},0),0);document.getElementById('f-s-inv').textContent='$'+fmt(sold.reduce(function(a,r){return a+r.tusd;},0));document.getElementById('f-s-sale').textContent='RD$ '+fmt(sold.reduce(function(a,r){return a+r.saledop;},0),0);document.getElementById('f-total-ret').textContent='RD$ '+fmt(avail.reduce(function(a,r){return a+r.saledop;},0)+sold.reduce(function(a,r){return a+r.saledop;},0),0);}
+function markSold(idx){records[idx].sold=!records[idx].sold;save();renderRecords();}
+function delRecord(idx){if(confirm('¿Eliminar?')){records.splice(idx,1);save();renderRecords();renderFinance();}}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.filt').forEach(function(b){b.classList.remove('on');});el.classList.add('on');renderRecords();}
+function renderRecords(){var list=document.getElementById('rec-list');var filtered=records;if(currentFilter==='avail')filtered=records.filter(function(r){return !r.sold;});if(currentFilter==='sold')filtered=records.filter(function(r){return r.sold;});if(records.length===0){list.innerHTML='<div class="empty"><div class="ico">◇</div><p>Sin registros aún.<br>Aprueba un bolso desde Calcular.</p></div>';return;}if(filtered.length===0){list.innerHTML='<div class="empty"><div class="ico">◇</div><p>Sin bolsos en esta categoría.</p></div>';return;}if(currentFilter==='month'){var groups={};var order=[];records.forEach(function(r){var k=getMonthKey(r.date);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(r);});order.sort(function(a,b){return b.localeCompare(a);});var html='';order.forEach(function(k){var grp=groups[k];var soldC=grp.filter(function(r){return r.sold;}).length;html+='<div class="month-group"><div class="month-header"><span class="month-title">'+getMonthLabel(k)+'</span><span class="month-badge">'+grp.length+' bolsos · '+soldC+' vendidos</span></div>';grp.forEach(function(r){html+=buildRecCard(r,records.indexOf(r));});html+='</div>';});list.innerHTML=html;return;}var html='';filtered.forEach(function(r){html+=buildRecCard(r,records.indexOf(r));});list.innerHTML=html;}
+function buildRecCard(r,idx){var imgHtml=r.img?'<img class="rec-img" src="'+r.img+'">':'<div class="rec-img-ph">🛍</div>';var h='<div class="rec'+(r.sold?' sold':'')+'"><div class="rec-top">'+imgHtml+'<div class="rec-info"><div class="rec-id">'+r.id+'</div><div class="rec-name">'+r.name+'</div><div class="rec-date">'+r.date+' · RD$ '+r.rate.toFixed(2)+'</div><span class="'+(r.sold?'badge-s':'badge-a')+'">'+(r.sold?'Vendido':'Disponible')+'</span></div></div>';h+='<div class="rec-stats"><div class="rs"><div class="sl">Invertido</div><div class="sv">$'+fmt(r.tusd)+'</div></div><div class="rs"><div class="sl">Precio venta</div><div class="sv olive">RD$ '+fmt(r.saledop,0)+'</div></div><div class="rs"><div class="sl">Ganancia</div><div class="sv green">RD$ '+fmt(r.profitdop,0)+'</div></div></div>';h+='<div class="rec-acts"><button class="btn-sell" onclick="markSold('+idx+')">'+(r.sold?'↩ Disponible':'✓ Vendido')+'</button><button class="btn-del" onclick="delRecord('+idx+')">Eliminar</button></div>';if(r.sold)h+='<div class="rec-note">Ganancia realizada: RD$ '+fmt(r.profitdop,0)+'</div>';h+='</div>';return h;}
+function getMonths(){var keys={};records.forEach(function(r){keys[getMonthKey(r.date)]=true;});return Object.keys(keys).sort(function(a,b){return b.localeCompare(a);});}
+function renderExportMonths(){var sel=document.getElementById('monthSelect');var months=getMonths();sel.innerHTML='<option value="">— Selecciona un mes —</option>';months.forEach(function(k){var opt=document.createElement('option');opt.value=k;opt.textContent=getMonthLabel(k);sel.appendChild(opt);});document.getElementById('exp-preview').style.display='none';document.getElementById('btnCsvM').style.display='none';document.getElementById('btnHtmlM').style.display='none';}
+function updateExpPreview(){var k=document.getElementById('monthSelect').value;var prev=document.getElementById('exp-preview');if(!k){prev.style.display='none';document.getElementById('btnCsvM').style.display='none';document.getElementById('btnHtmlM').style.display='none';return;}var grp=records.filter(function(r){return getMonthKey(r.date)===k;});var sold=grp.filter(function(r){return r.sold;}).length;prev.style.display='block';prev.innerHTML='<strong>'+getMonthLabel(k)+'</strong><br>'+grp.length+' bolsos · '+sold+' vendidos<br>Invertido: <strong>$'+fmt(grp.reduce(function(a,r){return a+r.tusd;},0))+'</strong><br>Ganancia total: <strong>RD$ '+fmt(grp.reduce(function(a,r){return a+r.profitdop;},0),0)+'</strong>';document.getElementById('btnCsvM').style.display='flex';document.getElementById('btnHtmlM').style.display='flex';}
+function getDataForExport(scope){if(scope==='all')return records;var k=document.getElementById('monthSelect').value;return records.filter(function(r){return getMonthKey(r.date)===k;});}
+function exportCSV(scope){var data=getDataForExport(scope);if(!data.length){alert('No hay registros para exportar.');return;}var headers=['ID','Nombre','Fecha','Estado','Costo USD','Impuesto USD','Extras USD','Total USD','Tasa RD$','Total RD$','Precio venta RD$','Ganancia RD$','Ganancia %'];var rows=data.map(function(r){return[r.id,r.name,r.date,r.sold?'Vendido':'Disponible',r.price.toFixed(2),r.tax.toFixed(2),(r.extrasTotal||0).toFixed(2),r.tusd.toFixed(2),r.rate.toFixed(2),r.tdop.toFixed(0),r.saledop.toFixed(0),r.profitdop.toFixed(0),Math.round(r.margin)+'%'].map(function(v){return'"'+String(v).replace(/"/g,'""')+'"';}).join(',');});dlBlob('\uFEFF'+headers.join(',')+'\n'+rows.join('\n'),'text/csv','dibrela-'+(scope==='all'?'todos':document.getElementById('monthSelect').value)+'.csv');}
+function exportHTML(scope){var data=getDataForExport(scope);if(!data.length){alert('No hay registros para exportar.');return;}var label=scope==='all'?'Todos los registros':getMonthLabel(document.getElementById('monthSelect').value);var rows=data.map(function(r){var imgCell=r.img?'<img src="'+r.img+'" style="width:45px;height:45px;object-fit:cover;border-radius:5px;">':'—';return'<tr style="border-bottom:1px solid #f0e8e8;"><td style="padding:9px 7px;">'+imgCell+'</td><td style="padding:9px 7px;"><strong>'+r.id+'</strong><br><small style="color:#888;">'+r.name+'</small></td><td style="padding:9px 7px;font-size:12px;">'+r.date+'</td><td style="padding:9px 7px;font-size:12px;">$'+r.price.toFixed(2)+'</td><td style="padding:9px 7px;font-size:12px;color:#4A5229;font-weight:600;">RD$ '+fmt(r.saledop,0)+'</td><td style="padding:9px 7px;font-size:12px;color:#1E3D20;font-weight:600;">RD$ '+fmt(r.profitdop,0)+'</td><td style="padding:9px 7px;"><span style="background:'+(r.sold?'#d8f3dc':'#f5f0d8')+';color:'+(r.sold?'#1E3D20':'#4A5229')+';padding:2px 9px;border-radius:20px;font-size:10px;">'+(r.sold?'Vendido':'Disponible')+'</span></td></tr>';}).join('');var totInv=data.reduce(function(a,r){return a+r.tusd;},0);var totProfit=data.reduce(function(a,r){return a+r.profitdop;},0);var html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Dibrela · '+label+'</title></head><body style="font-family:Georgia,serif;background:#FAF0F0;padding:20px;"><div style="max-width:800px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;"><div style="text-align:center;margin-bottom:20px;"><h1 style="font-size:28px;font-weight:600;color:#4A5229;letter-spacing:4px;">dibrela</h1><p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#888;">Reporte · '+label+'</p><p style="font-size:11px;color:#aaa;margin-top:4px;">'+new Date().toLocaleDateString('es-DO',{day:'2-digit',month:'long',year:'numeric'})+'</p></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;"><div style="background:#FAF0F0;border-radius:9px;padding:12px;text-align:center;"><div style="font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;">Bolsos</div><div style="font-size:22px;font-weight:600;color:#4A5229;">'+data.length+'</div></div><div style="background:#FAF0F0;border-radius:9px;padding:12px;text-align:center;"><div style="font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;">Vendidos</div><div style="font-size:22px;font-weight:600;color:#1E3D20;">'+data.filter(function(r){return r.sold;}).length+'</div></div><div style="background:#FAF0F0;border-radius:9px;padding:12px;text-align:center;"><div style="font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;">Invertido</div><div style="font-size:16px;font-weight:600;color:#4A5229;">$'+fmt(totInv)+'</div></div><div style="background:#FAF0F0;border-radius:9px;padding:12px;text-align:center;"><div style="font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;">Ganancia</div><div style="font-size:14px;font-weight:600;color:#1E3D20;">RD$ '+fmt(totProfit,0)+'</div></div></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#6B7A3E;color:#fff;"><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Foto</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Bolso</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Fecha</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Costo USD</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Precio venta</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Ganancia</th><th style="padding:9px 7px;font-weight:400;font-size:10px;letter-spacing:1px;">Estado</th></tr></thead><tbody>'+rows+'</tbody></table><div style="margin-top:16px;text-align:right;font-size:11px;color:#bbb;">Dibrela Shop</div></div></body></html>';dlBlob(html,'text/html','dibrela-reporte-'+(scope==='all'?'completo':document.getElementById('monthSelect').value)+'.html');}
+function backupJSON(){dlBlob(JSON.stringify(records,null,2),'application/json','dibrela-respaldo-'+new Date().toISOString().slice(0,10)+'.json');}
+function restoreJSON(input){var file=input.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(e){try{var data=JSON.parse(e.target.result);if(!Array.isArray(data))throw 0;if(confirm('Reemplazar '+records.length+' registros actuales con '+data.length+' del respaldo?')){records=data;save();renderFinance();renderRecords();alert('✓ Restaurado ('+data.length+' registros).');}}catch(err){alert('Archivo inválido.');}};reader.readAsText(file);input.value='';}
+function dlBlob(content,type,filename){var blob=new Blob([content],{type});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+renderRecords();renderFinance();fetchRate();
+</script>
+</body>
+</html>
